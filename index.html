@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhisperBar — Speak. It types.</title>
+<meta name="description" content="Local dictation for your Mac. Double-tap Option anywhere — your words land at the cursor. Nothing leaves the machine.">
+<meta property="og:title" content="WhisperBar — Speak. It types.">
+<meta property="og:description" content="Private, on-device dictation for macOS. Double-tap ⌥ anywhere.">
+<link rel="icon" href="assets/favicon.png">
+<style>
+  :root{
+    --bg:#0a0a0c; --panel:#131316; --panel2:#0e0e11;
+    --ink:#ffffff; --ink2:rgba(255,255,255,.56); --ink3:rgba(255,255,255,.30);
+    --coral:#ff7050; --azure:#3873ff;
+    --spark:linear-gradient(135deg,#ff7050 0%,#b565ff 45%,#3873ff 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  ::selection{background:rgba(120,110,255,.35)}
+
+  /* ---------- ambient ---------- */
+  .ambient{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .ambient::before{content:"";position:absolute;left:50%;top:-30vh;width:120vw;height:80vh;
+    transform:translateX(-50%);
+    background:radial-gradient(closest-side,rgba(90,80,255,.10),transparent 70%)}
+  .ambient::after{content:"";position:absolute;left:50%;top:20vh;width:60vw;height:60vh;
+    transform:translateX(-50%);
+    background:radial-gradient(closest-side,rgba(255,112,80,.05),transparent 70%)}
+
+  main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 28px}
+
+  /* ---------- nav ---------- */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .brand img{width:26px;height:26px;border-radius:6px}
+  nav a.gh{color:var(--ink2);text-decoration:none;font-size:13px;transition:color .2s}
+  nav a.gh:hover{color:var(--ink)}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:24px;
+    min-height:78vh;padding:40px 0 60px}
+  @media(max-width:860px){.hero{grid-template-columns:1fr;text-align:center;min-height:auto;padding-top:24px}
+    .hero .stage{order:-1;margin:0 auto}}
+  h1{font-size:clamp(54px,8.5vw,108px);line-height:.98;letter-spacing:-.045em;font-weight:700}
+  h1 .chroma{background:var(--spark);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.sub{margin-top:22px;font-size:17px;line-height:1.6;color:var(--ink2);max-width:46ch}
+  .hero p.sub b{color:var(--ink);font-weight:600}
+  @media(max-width:860px){.hero p.sub{margin-left:auto;margin-right:auto}}
+
+  /* staged reveal */
+  .r{opacity:0;translate:0 22px;transition:opacity .8s cubic-bezier(.2,.6,.2,1),translate .8s cubic-bezier(.2,.6,.2,1)}
+  .r.in{opacity:1;translate:0 0}
+
+  /* ---------- glass pill button ---------- */
+  .cta-row{display:flex;align-items:center;gap:18px;margin-top:34px;flex-wrap:wrap}
+  @media(max-width:860px){.cta-row{justify-content:center}}
+  @property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+  .pill{
+    position:relative;display:inline-flex;align-items:center;gap:10px;
+    padding:15px 28px;border-radius:999px;text-decoration:none;
+    color:var(--ink);font-weight:600;font-size:15px;letter-spacing:-.01em;
+    background:linear-gradient(180deg,#1d1d21,#121215);
+    box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);
+    transition:transform .25s cubic-bezier(.2,.6,.2,1)}
+  .pill:hover{transform:translateY(-2px) scale(1.02)}
+  .pill:active{transform:scale(.98)}
+  .pill::before{content:"";position:absolute;inset:-1px;border-radius:999px;z-index:-1;
+    background:conic-gradient(from var(--a),
+      rgba(255,255,255,.02),rgba(255,255,255,.55) 8%,rgba(140,220,255,.4) 14%,rgba(255,255,255,.04) 30%,
+      rgba(255,255,255,.02) 48%,rgba(255,200,170,.35) 56%,rgba(255,255,255,.5) 62%,rgba(230,180,255,.35) 68%,rgba(255,255,255,.02) 82%);
+    animation:rim 7s linear infinite}
+  @keyframes rim{to{--a:360deg}}
+  .pill small{color:var(--ink3);font-weight:500}
+  .ghost{color:var(--ink2);text-decoration:none;font-size:13.5px;transition:color .2s}
+  .ghost:hover{color:var(--ink)}
+
+  /* ---------- living object ---------- */
+  .stage{perspective:900px;display:grid;place-items:center;width:min(440px,86vw)}
+  .obj{position:relative;width:100%;transform-style:preserve-3d;
+    animation:bob 4.2s ease-in-out infinite,sway 6.8s ease-in-out infinite;will-change:transform}
+  .obj img{width:100%;display:block;filter:drop-shadow(0 24px 60px rgba(56,80,255,.28))}
+  .obj .glow{position:absolute;left:50%;bottom:-8%;width:78%;height:20%;transform:translateX(-50%);
+    border-radius:50%;filter:blur(22px);
+    background:radial-gradient(closest-side,rgba(120,90,255,.34),rgba(255,112,80,.10),transparent)}
+  @keyframes bob{0%,100%{translate:0 -8px}50%{translate:0 8px}}
+  @keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+
+  /* ---------- demo capsule (the moment animation) ---------- */
+  .demo{display:flex;align-items:center;gap:16px;margin-top:38px;min-height:56px}
+  @media(max-width:860px){.demo{justify-content:center}}
+  .capsule{position:relative;display:flex;align-items:center;gap:12px;height:52px;padding:0 20px 0 12px;
+    border-radius:999px;background:linear-gradient(180deg,#1a1a1e,#101013);
+    box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+  .capsule::before{content:"";position:absolute;inset:-1px;border-radius:999px;z-index:-1;
+    background:conic-gradient(from var(--a),rgba(255,255,255,.02),rgba(255,255,255,.4) 10%,
+      rgba(140,220,255,.3) 16%,rgba(255,255,255,.03) 34%,rgba(255,200,170,.3) 58%,
+      rgba(255,255,255,.4) 64%,rgba(255,255,255,.02) 84%);
+    animation:rim 7s linear infinite}
+  .lens{width:30px;height:30px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 35% 30%,#3a3a40,#101013);
+    box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.55),inset 0 0 0 3.5px rgba(120,160,255,.25),0 3px 8px rgba(0,0,0,.5);
+    display:grid;place-items:center}
+  .lens svg{width:13px;height:13px}
+  .wavebox{display:flex;align-items:center;gap:2.5px;height:30px}
+  .wavebox i{width:2.5px;border-radius:2px;background:#fff;opacity:.92;
+    box-shadow:1.5px 0 0 rgba(56,115,255,.6),-1.5px 0 0 rgba(255,112,80,.6);
+    animation:bar 1.15s ease-in-out infinite}
+  @keyframes bar{0%,100%{height:4px}50%{height:var(--h)}}
+  .typed{font-size:15.5px;color:var(--ink);min-width:24ch;text-align:left}
+  .typed .caret{display:inline-block;width:1.5px;height:1.05em;background:#fff;vertical-align:-.15em;
+    animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---------- sections ---------- */
+  section{padding:110px 0}
+  .feature{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .feature:nth-child(even) .stage{order:-1}
+  @media(max-width:860px){.feature{grid-template-columns:1fr;text-align:center}
+    .feature .stage{order:-1 !important;margin:0 auto}}
+  .feature .stage{width:min(360px,80vw)}
+  .feature h2{font-size:clamp(34px,4.6vw,52px);letter-spacing:-.035em;line-height:1.04;font-weight:700}
+  .feature h2 .chroma{background:var(--spark);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .feature p{margin-top:16px;font-size:15.5px;line-height:1.65;color:var(--ink2);max-width:44ch}
+  @media(max-width:860px){.feature p{margin-left:auto;margin-right:auto}}
+  .feature p b{color:var(--ink);font-weight:600}
+  kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    border-radius:7px;padding:2px 8px;color:var(--ink)}
+
+  /* ---------- download ---------- */
+  .download{text-align:center;padding:130px 0 90px}
+  .download img.icon{width:120px;height:120px;margin-bottom:26px;
+    filter:drop-shadow(0 22px 50px rgba(56,80,255,.35))}
+  .download h2{font-size:clamp(38px,5.5vw,64px);letter-spacing:-.04em;font-weight:700}
+  .download .meta{margin-top:14px;color:var(--ink3);font-size:13.5px}
+  .download .cta-row{justify-content:center}
+  .firstrun{margin-top:26px;font-size:12.5px;color:var(--ink3);line-height:1.6}
+  .firstrun code{font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.06);
+    padding:1px 6px;border-radius:5px}
+
+  /* ---------- footer ---------- */
+  footer{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:34px 0 44px;border-top:1px solid rgba(255,255,255,.06);
+    color:var(--ink3);font-size:12.5px;flex-wrap:wrap}
+  footer a{color:var(--ink3);text-decoration:none;transition:color .2s}
+  footer a:hover{color:var(--ink)}
+
+  @media (prefers-reduced-motion: reduce){
+    .obj{animation:none}
+    .pill::before,.capsule::before{animation:none}
+    .wavebox i{animation:none;height:10px}
+    .r{opacity:1;translate:0 0;transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+<noscript><style>.r{opacity:1;translate:0 0}</style></noscript>
+</head>
+<body>
+<div class="ambient"></div>
+<main>
+  <nav>
+    <div class="brand"><img src="assets/appicon.png" alt="">WhisperBar</div>
+    <a class="gh" href="https://github.com/4xiomdev/whisperbar" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div>
+      <h1 class="r">Speak.<br>It <span class="chroma">types.</span></h1>
+      <p class="sub r" style="transition-delay:.15s">
+        WhisperBar is <b>local dictation</b> for your Mac. Double-tap
+        <kbd>⌥</kbd> anywhere — your words land at the cursor, in any app.
+        <b>Nothing leaves the machine.</b>
+      </p>
+
+      <div class="demo r" style="transition-delay:.3s" aria-hidden="true">
+        <div class="capsule" id="capsule">
+          <div class="lens" id="lensIcon">
+            <svg viewBox="0 0 24 24" id="sparkSvg">
+              <defs>
+                <linearGradient id="sg" x1="1" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ff7050"/><stop offset="1" stop-color="#3873ff"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z" fill="url(#sg)"/>
+            </svg>
+          </div>
+          <div class="wavebox" id="wavebox"></div>
+        </div>
+        <div class="typed"><span id="typedText"></span><span class="caret"></span></div>
+      </div>
+
+      <div class="cta-row r" style="transition-delay:.45s">
+        <a class="pill" href="https://github.com/4xiomdev/whisperbar/releases/latest/download/WhisperBar.dmg">
+          Download for macOS <small>free</small>
+        </a>
+        <a class="ghost" href="#features">See how it works ↓</a>
+      </div>
+    </div>
+
+    <div class="stage r" style="transition-delay:.2s">
+      <div class="obj" data-tilt>
+        <div class="glow"></div>
+        <img src="assets/cast/hero-lens.png" alt="WhisperBar lens">
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= FEATURES ================= -->
+  <div id="features">
+  <section class="feature">
+    <div class="r">
+      <h2>At your cursor,<br>not in a <span class="chroma">box.</span></h2>
+      <p>A small glass capsule appears where you're writing and follows the caret
+        while you speak. Stop, and the transcript is <b>pasted right there</b> —
+        no window to find, no text to move.</p>
+    </div>
+    <div class="stage r">
+      <div class="obj" data-tilt>
+        <div class="glow"></div>
+        <img src="assets/cast/voice-thread.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="r">
+      <h2>On-device.<br><span class="chroma">Full stop.</span></h2>
+      <p>Whisper runs locally on Apple silicon with MLX. Your voice is transcribed
+        on your Mac and the audio is deleted — <b>no cloud, no account, no telemetry.</b>
+        The model stays warm, so it feels instant.</p>
+    </div>
+    <div class="stage r">
+      <div class="obj" data-tilt>
+        <div class="glow"></div>
+        <img src="assets/cast/privacy-orb.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="r">
+      <h2><kbd style="font-size:.8em">⌥ ⌥</kbd> — that's the<br>whole <span class="chroma">manual.</span></h2>
+      <p>Double-tap Option to start, double-tap to stop. It works in every app,
+        every text field, every time. <b>No window, no dock icon</b> — just a
+        spark in your menu bar.</p>
+    </div>
+    <div class="stage r">
+      <div class="obj" data-tilt>
+        <div class="glow"></div>
+        <img src="assets/cast/hotkey-caps.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="r">
+      <h2>A clipboard that<br><span class="chroma">remembers.</span></h2>
+      <p>Optional companions when you want them: <kbd>⌥⌘V</kbd> opens a searchable
+        history of everything you've copied — text and screenshots — stored
+        <b>only on your Mac</b>.</p>
+    </div>
+    <div class="stage r">
+      <div class="obj" data-tilt>
+        <div class="glow"></div>
+        <img src="assets/cast/clipboard-stack.png" alt="">
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- ================= DOWNLOAD ================= -->
+  <section class="download" id="download">
+    <img class="icon r" src="assets/appicon.png" alt="WhisperBar app icon">
+    <h2 class="r">Your Mac can<br>take <span class="chroma">dictation.</span></h2>
+    <p class="meta r">Free · Open source-ish · macOS 15+ · Apple silicon</p>
+    <div class="cta-row r">
+      <a class="pill" href="https://github.com/4xiomdev/whisperbar/releases/latest/download/WhisperBar.dmg">
+        Download WhisperBar <small>.dmg</small>
+      </a>
+    </div>
+    <p class="firstrun r">Drag to Applications. First launch: right-click the app → <b>Open</b>
+      (it's a fresh indie build, not yet notarized).<br>
+      First dictation downloads the Whisper model (~1.6 GB) — after that it's fully offline.</p>
+  </section>
+
+  <footer>
+    <span>WhisperBar</span>
+    <span>made by <a href="https://x.com/4xiom_" target="_blank" rel="noopener">@4xiom_</a></span>
+  </footer>
+</main>
+
+<script>
+  // ---------- staged + scroll reveals ----------
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold:.18});
+  document.querySelectorAll('.r').forEach(el => io.observe(el));
+
+  // ---------- mouse-tilt parallax on every living object ----------
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('[data-tilt]').forEach(obj => {
+    const stage = obj.parentElement;
+    stage.addEventListener('mousemove', e => {
+      if (rm.matches) return;
+      const r = obj.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width/2)) / r.width;
+      const dy = (e.clientY - (r.top + r.height/2)) / r.height;
+      obj.style.transform = `rotateY(${dx*12}deg) rotateX(${-dy*10}deg)`;
+    });
+    stage.addEventListener('mouseleave', () => obj.style.transform = '');
+  });
+
+  // ---------- hero demo: listen → type → pasted, forever ----------
+  const wavebox = document.getElementById('wavebox');
+  for (let i=0;i<14;i++){
+    const bar = document.createElement('i');
+    bar.style.setProperty('--h', (8 + Math.sin(i*1.1)*6 + Math.random()*12) + 'px');
+    bar.style.animationDelay = (i*0.07) + 's';
+    wavebox.appendChild(bar);
+  }
+  const typedEl = document.getElementById('typedText');
+  const lens = document.getElementById('lensIcon');
+  const phrases = [
+    "this writes itself while I talk…",
+    "reply to Ana: sounds great, ship it",
+    "todo: buy coffee, call mom, build",
+    "el modelo corre local, sin nube",
+  ];
+  let pi = 0;
+  async function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+  async function demo(){
+    if (rm.matches){ typedEl.textContent = phrases[0]; return; }
+    for(;;){
+      const text = phrases[pi % phrases.length]; pi++;
+      typedEl.textContent = '';
+      wavebox.style.display='flex';
+      await wait(900);
+      for (const ch of text){
+        typedEl.textContent += ch;
+        await wait(34 + Math.random()*46);
+      }
+      wavebox.style.display='none';
+      lens.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M4 12.5 L10 18 L20 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      await wait(1400);
+      lens.innerHTML = document.getElementById('sparkTemplate').innerHTML;
+      await wait(500);
+    }
+  }
+  // stash the spark svg for the loop
+  const tpl = document.createElement('div');
+  tpl.id = 'sparkTemplate'; tpl.style.display='none';
+  tpl.innerHTML = lens.innerHTML;
+  document.body.appendChild(tpl);
+  demo();
+</script>
+</body>
+</html>
