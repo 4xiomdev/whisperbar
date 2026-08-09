@@ -299,7 +299,8 @@
   <section class="download" id="download">
     <img class="icon r" src="assets/appicon.png" alt="WhisperBar app icon">
     <h2 class="r" data-i18n="dlh">Your Mac can<br>take <span class="chroma">dictation.</span></h2>
-    <p class="meta r" data-i18n="dlmeta">Free · Open source-ish · macOS 15+ · Apple silicon</p>
+    <p class="meta r" data-i18n="dlmeta">Free · macOS 15+ · Apple silicon</p>
+    <p class="meta r" id="dlcount" style="margin-top:6px;display:none"></p>
     <div class="cta-row r">
       <a class="pill" href="https://github.com/4xiomdev/whisperbar/releases/latest/download/WhisperBar.dmg">
         <span data-i18n="dlbtn">Download WhisperBar <small>.dmg</small></span>
@@ -399,7 +400,7 @@
     f4t: 'Un portapapeles<br>con <span class="chroma">memoria.</span>',
     f4p: 'Complementos opcionales: <kbd>⌥⌘V</kbd> abre un historial buscable de todo lo que copiaste — texto y capturas — guardado <b>solo en tu Mac</b>.',
     dlh: 'Tu Mac ya sabe<br>tomar <span class="chroma">dictado.</span>',
-    dlmeta: 'Gratis · Código en GitHub · macOS 15+ · Apple silicon',
+    dlmeta: 'Gratis · macOS 15+ · Apple silicon',
     dlbtn: 'Descargar WhisperBar <small>.dmg</small>',
     firstrun: 'Arrastra a Aplicaciones. Primer inicio: clic derecho → <b>Abrir</b> (build indie, aún sin notarizar).<br>El primer dictado descarga el modelo Whisper (~1.6 GB) — después todo es sin conexión.',
   };
@@ -444,6 +445,19 @@
       } catch {}
     });
   });
+
+  // ---------- live download count (GitHub release stats) ----------
+  fetch('https://api.github.com/repos/4xiomdev/whisperbar/releases')
+    .then(r => r.ok ? r.json() : [])
+    .then(releases => {
+      const total = releases.flatMap(r => r.assets || [])
+        .reduce((sum, a) => sum + (a.download_count || 0), 0);
+      if (total > 0) {
+        const el = document.getElementById('dlcount');
+        el.textContent = '↓ ' + total.toLocaleString() + (document.documentElement.lang === 'es' ? ' descargas' : ' downloads');
+        el.style.display = 'block';
+      }
+    }).catch(() => {});
 </script>
 <!-- GoatCounter: cookie-less, privacy-first page counts. Activates once the
      free account "whisperbar" exists at goatcounter.com — until then the
