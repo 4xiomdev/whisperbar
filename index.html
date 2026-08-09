@@ -144,6 +144,18 @@
   .firstrun code{font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.06);
     padding:1px 6px;border-radius:5px}
 
+  /* ---------- terminal install line ---------- */
+  .termline{display:inline-flex;align-items:center;gap:8px;margin-top:18px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+    color:var(--ink3);background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.09);border-radius:9px;
+    padding:8px 12px;cursor:pointer;transition:color .2s,border-color .2s}
+  .termline:hover{color:var(--ink2);border-color:rgba(255,255,255,.18)}
+  .termline .prompt{color:rgba(140,180,255,.6)}
+  .termline .copyhint{font-size:10px;color:var(--ink3);opacity:.7;margin-left:4px;
+    font-family:-apple-system,system-ui,sans-serif}
+  .termline.copied .copyhint{color:#5fd28a;opacity:1}
+
   /* ---------- footer ---------- */
   footer{display:flex;align-items:center;justify-content:space-between;gap:14px;
     padding:34px 0 44px;border-top:1px solid rgba(255,255,255,.06);
@@ -202,6 +214,11 @@
         </a>
         <a class="ghost" href="#features">See how it works ↓</a>
       </div>
+
+      <button class="termline r" style="transition-delay:.55s" data-copy="curl -fsSL https://4xiomdev.github.io/whisperbar/install.sh | sh" title="Copy install command">
+        <span class="prompt">$</span> curl -fsSL 4xiomdev.github.io/whisperbar/install.sh | sh
+        <span class="copyhint">copy</span>
+      </button>
     </div>
 
     <div class="stage r" style="transition-delay:.2s">
@@ -292,7 +309,11 @@
 
   <footer>
     <span>WhisperBar</span>
-    <span>made by <a href="https://x.com/4xiom_" target="_blank" rel="noopener">@4xiom_</a></span>
+    <span>
+      made by <a href="https://x.com/4xiom_" target="_blank" rel="noopener">@4xiom_</a>
+      &nbsp;·&nbsp;
+      <a href="https://buymeacoffee.com/4xiom" target="_blank" rel="noopener" title="Support WhisperBar">support ♥</a>
+    </span>
   </footer>
 </main>
 
@@ -359,6 +380,26 @@
   tpl.innerHTML = lens.innerHTML;
   document.body.appendChild(tpl);
   demo();
+
+  // ---------- copy-to-clipboard install line ----------
+  document.querySelectorAll('.termline').forEach(el => {
+    el.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(el.dataset.copy);
+        el.classList.add('copied');
+        el.querySelector('.copyhint').textContent = 'copied';
+        setTimeout(() => {
+          el.classList.remove('copied');
+          el.querySelector('.copyhint').textContent = 'copy';
+        }, 1600);
+      } catch {}
+    });
+  });
 </script>
+<!-- GoatCounter: cookie-less, privacy-first page counts. Activates once the
+     free account "whisperbar" exists at goatcounter.com — until then the
+     beacon is a harmless no-op. -->
+<script data-goatcounter="https://whisperbar.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
