@@ -178,14 +178,17 @@
 <main>
   <nav>
     <div class="brand"><img src="assets/appicon.png" alt="">WhisperBar</div>
-    <a class="gh" href="https://github.com/4xiomdev/whisperbar" target="_blank" rel="noopener">GitHub</a>
+    <span style="display:flex;gap:18px;align-items:center">
+      <button class="gh" id="langToggle" style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:13px;padding:0">ES</button>
+      <a class="gh" href="https://github.com/4xiomdev/whisperbar" target="_blank" rel="noopener">GitHub</a>
+    </span>
   </nav>
 
   <!-- ================= HERO ================= -->
   <header class="hero">
     <div>
-      <h1 class="r">Speak.<br>It <span class="chroma">types.</span></h1>
-      <p class="sub r" style="transition-delay:.15s">
+      <h1 class="r" data-i18n="h1">Speak.<br>It <span class="chroma">types.</span></h1>
+      <p class="sub r" style="transition-delay:.15s" data-i18n="sub">
         WhisperBar is <b>local dictation</b> for your Mac. Double-tap
         <kbd>⌥</kbd> anywhere — your words land at the cursor, in any app.
         <b>Nothing leaves the machine.</b>
@@ -210,9 +213,9 @@
 
       <div class="cta-row r" style="transition-delay:.45s">
         <a class="pill" href="https://github.com/4xiomdev/whisperbar/releases/latest/download/WhisperBar.dmg">
-          Download for macOS <small>free</small>
+          <span data-i18n="dl">Download for macOS <small>free</small></span>
         </a>
-        <a class="ghost" href="#features">See how it works ↓</a>
+        <a class="ghost" href="#features" data-i18n="how">See how it works ↓</a>
       </div>
 
       <button class="termline r" style="transition-delay:.55s" data-copy="curl -fsSL https://4xiomdev.github.io/whisperbar/install.sh | sh" title="Copy install command">
@@ -233,8 +236,8 @@
   <div id="features">
   <section class="feature">
     <div class="r">
-      <h2>At your cursor,<br>not in a <span class="chroma">box.</span></h2>
-      <p>A small glass capsule appears where you're writing and follows the caret
+      <h2 data-i18n="f1t">At your cursor,<br>not in a <span class="chroma">box.</span></h2>
+      <p data-i18n="f1p">A small glass capsule appears where you're writing and follows the caret
         while you speak. Stop, and the transcript is <b>pasted right there</b> —
         no window to find, no text to move.</p>
     </div>
@@ -248,8 +251,8 @@
 
   <section class="feature">
     <div class="r">
-      <h2>On-device.<br><span class="chroma">Full stop.</span></h2>
-      <p>Whisper runs locally on Apple silicon with MLX. Your voice is transcribed
+      <h2 data-i18n="f2t">On-device.<br><span class="chroma">Full stop.</span></h2>
+      <p data-i18n="f2p">Whisper runs locally on Apple silicon with MLX. Your voice is transcribed
         on your Mac and the audio is deleted — <b>no cloud, no account, no telemetry.</b>
         The model stays warm, so it feels instant.</p>
     </div>
@@ -263,8 +266,8 @@
 
   <section class="feature">
     <div class="r">
-      <h2><kbd style="font-size:.8em">⌥ ⌥</kbd> — that's the<br>whole <span class="chroma">manual.</span></h2>
-      <p>Double-tap Option to start, double-tap to stop. It works in every app,
+      <h2 data-i18n="f3t"><kbd style="font-size:.8em">⌥ ⌥</kbd> — that's the<br>whole <span class="chroma">manual.</span></h2>
+      <p data-i18n="f3p">Double-tap Option to start, double-tap to stop. It works in every app,
         every text field, every time. <b>No window, no dock icon</b> — just a
         spark in your menu bar.</p>
     </div>
@@ -278,8 +281,8 @@
 
   <section class="feature">
     <div class="r">
-      <h2>A clipboard that<br><span class="chroma">remembers.</span></h2>
-      <p>Optional companions when you want them: <kbd>⌥⌘V</kbd> opens a searchable
+      <h2 data-i18n="f4t">A clipboard that<br><span class="chroma">remembers.</span></h2>
+      <p data-i18n="f4p">Optional companions when you want them: <kbd>⌥⌘V</kbd> opens a searchable
         history of everything you've copied — text and screenshots — stored
         <b>only on your Mac</b>.</p>
     </div>
@@ -295,14 +298,14 @@
   <!-- ================= DOWNLOAD ================= -->
   <section class="download" id="download">
     <img class="icon r" src="assets/appicon.png" alt="WhisperBar app icon">
-    <h2 class="r">Your Mac can<br>take <span class="chroma">dictation.</span></h2>
-    <p class="meta r">Free · Open source-ish · macOS 15+ · Apple silicon</p>
+    <h2 class="r" data-i18n="dlh">Your Mac can<br>take <span class="chroma">dictation.</span></h2>
+    <p class="meta r" data-i18n="dlmeta">Free · Open source-ish · macOS 15+ · Apple silicon</p>
     <div class="cta-row r">
       <a class="pill" href="https://github.com/4xiomdev/whisperbar/releases/latest/download/WhisperBar.dmg">
-        Download WhisperBar <small>.dmg</small>
+        <span data-i18n="dlbtn">Download WhisperBar <small>.dmg</small></span>
       </a>
     </div>
-    <p class="firstrun r">Drag to Applications. First launch: right-click the app → <b>Open</b>
+    <p class="firstrun r" data-i18n="firstrun">Drag to Applications. First launch: right-click the app → <b>Open</b>
       (it's a fresh indie build, not yet notarized).<br>
       First dictation downloads the Whisper model (~1.6 GB) — after that it's fully offline.</p>
   </section>
@@ -380,6 +383,52 @@
   tpl.innerHTML = lens.innerHTML;
   document.body.appendChild(tpl);
   demo();
+
+  // ---------- ES/EN ----------
+  const ES = {
+    h1: 'Habla.<br>Se <span class="chroma">escribe.</span>',
+    sub: 'WhisperBar es <b>dictado local</b> para tu Mac. Doble toque en <kbd>⌥</kbd> donde sea — tus palabras caen en el cursor, en cualquier app. <b>Nada sale de tu máquina.</b>',
+    dl: 'Descargar para macOS <small>gratis</small>',
+    how: 'Mira cómo funciona ↓',
+    f1t: 'En tu cursor,<br>no en una <span class="chroma">caja.</span>',
+    f1p: 'Una pequeña cápsula de vidrio aparece donde escribes y sigue el caret mientras hablas. Para, y la transcripción queda <b>pegada ahí mismo</b> — sin ventanas que buscar, sin texto que mover.',
+    f2t: 'Local.<br><span class="chroma">Punto.</span>',
+    f2p: 'Whisper corre en tu Apple silicon con MLX. Tu voz se transcribe en tu Mac y el audio se borra — <b>sin nube, sin cuenta, sin telemetría.</b> El modelo se mantiene listo, así que se siente instantáneo.',
+    f3t: '<kbd style="font-size:.8em">⌥ ⌥</kbd> — ese es<br>todo el <span class="chroma">manual.</span>',
+    f3p: 'Doble toque en Option para empezar, doble toque para parar. Funciona en cada app, cada campo de texto, siempre. <b>Sin ventana, sin ícono en el dock</b> — solo una chispa en tu barra de menús.',
+    f4t: 'Un portapapeles<br>con <span class="chroma">memoria.</span>',
+    f4p: 'Complementos opcionales: <kbd>⌥⌘V</kbd> abre un historial buscable de todo lo que copiaste — texto y capturas — guardado <b>solo en tu Mac</b>.',
+    dlh: 'Tu Mac ya sabe<br>tomar <span class="chroma">dictado.</span>',
+    dlmeta: 'Gratis · Código en GitHub · macOS 15+ · Apple silicon',
+    dlbtn: 'Descargar WhisperBar <small>.dmg</small>',
+    firstrun: 'Arrastra a Aplicaciones. Primer inicio: clic derecho → <b>Abrir</b> (build indie, aún sin notarizar).<br>El primer dictado descarga el modelo Whisper (~1.6 GB) — después todo es sin conexión.',
+  };
+  const EN = {};
+  document.querySelectorAll('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
+  const phrasesEN = phrases.slice();
+  const phrasesES = [
+    'esto se escribe solo mientras hablo…',
+    'responder a Ana: perfecto, lo mandamos',
+    'nota: café, llamar a mamá, construir',
+    'the model runs locally, no cloud',
+  ];
+  function setLang(lang){
+    const dict = lang === 'es' ? ES : EN;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const v = dict[el.dataset.i18n];
+      if (v) el.innerHTML = v;
+    });
+    phrases.length = 0;
+    phrases.push(...(lang === 'es' ? phrasesES : phrasesEN));
+    document.documentElement.lang = lang;
+    document.getElementById('langToggle').textContent = lang === 'es' ? 'EN' : 'ES';
+    try { localStorage.setItem('wb-lang', lang); } catch {}
+  }
+  let lang = 'en';
+  try { lang = localStorage.getItem('wb-lang') || (navigator.language.startsWith('es') ? 'es' : 'en'); } catch {}
+  if (lang === 'es') setLang('es');
+  document.getElementById('langToggle').addEventListener('click', () =>
+    setLang(document.documentElement.lang === 'es' ? 'en' : 'es'));
 
   // ---------- copy-to-clipboard install line ----------
   document.querySelectorAll('.termline').forEach(el => {
